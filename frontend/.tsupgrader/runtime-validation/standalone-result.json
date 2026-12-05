@@ -1,0 +1,27 @@
+{
+  "planHash": "9e4da6444b573217a9684d736699767c7020f2959cfda3ce4da5c44e97dc5063",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-05T12:19:28.6224427Z",
+  "retryCount": 2,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": false,
+    "setupDurationMs": 10872,
+    "setupFailureOutput": "setup step 0 \u0027npm\u0027 failed (exit=-4048, timedOut=False)\r\nnpm warn ERESOLVE overriding peer dependency\r\nnpm warn While resolving: eslint-plugin-import@2.32.0\r\nnpm warn Found: eslint@10.16.0\r\nnpm warn node_modules/eslint\r\nnpm warn   dev eslint@\u0022^10\u0022 from the root project\r\nnpm warn   10 more (@eslint-community/eslint-utils, ...)\r\nnpm warn\r\nnpm warn Could not resolve dependency:\r\nnpm warn peer eslint@\u0022^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9\u0022 from eslint-plugin-import@2.32.0\r\nnpm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import\r\nnpm warn   eslint-plugin-import@\u0022^2.32.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn   node_modules/eslint-config-next\r\nnpm warn   1 more (eslint-import-resolver-typescript)\r\nnpm warn\r\nnpm warn Conflicting peer dependency: eslint@9.39.5\r\nnpm warn node_modules/eslint\r\nnpm warn   peer eslint@\u0022^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9\u0022 from eslint-plugin-import@2.32.0\r\nnpm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import\r\nnpm warn     eslint-plugin-import@\u0022^2.32.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn     node_modules/eslint-config-next\r\nnpm warn     1 more (eslint-import-resolver-typescript)\r\nnpm warn ERESOLVE overriding peer dependency\r\nnpm warn While resolving: eslint-plugin-jsx-a11y@6.10.2\r\nnpm warn Found: eslint@10.16.0\r\nnpm warn node_modules/eslint\r\nnpm warn   dev eslint@\u0022^10\u0022 from the root project\r\nnpm warn   10 more (@eslint-community/eslint-utils, ...)\r\nnpm warn\r\nnpm warn Could not resolve dependency:\r\nnpm warn peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9\u0022 from eslint-plugin-jsx-a11y@6.10.2\r\nnpm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y\r\nnpm warn   eslint-plugin-jsx-a11y@\u0022^6.10.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn   node_modules/eslint-config-next\r\nnpm warn\r\nnpm warn Conflicting peer dependency: eslint@9.39.5\r\nnpm warn node_modules/eslint\r\nnpm warn   peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9\u0022 from eslint-plugin-jsx-a11y@6.10.2\r\nnpm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y\r\nnpm warn     eslint-plugin-jsx-a11y@\u0022^6.10.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn     node_modules/eslint-config-next\r\nnpm warn ERESOLVE overriding peer dependency\r\nnpm warn While resolving: eslint-plugin-react@7.37.5\r\nnpm warn Found: eslint@10.16.0\r\nnpm warn node_modules/eslint\r\nnpm warn   dev eslint@\u0022^10\u0022 from the root project\r\nnpm warn   10 more (@eslint-community/eslint-utils, ...)\r\nnpm warn\r\nnpm warn Could not resolve dependency:\r\nnpm warn peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7\u0022 from eslint-plugin-react@7.37.5\r\nnpm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react\r\nnpm warn   eslint-plugin-react@\u0022^7.37.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn   node_modules/eslint-config-next\r\nnpm warn\r\nnpm warn Conflicting peer dependency: eslint@9.39.5\r\nnpm warn node_modules/eslint\r\nnpm warn   peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7\u0022 from eslint-plugin-react@7.37.5\r\nnpm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react\r\nnpm warn     eslint-plugin-react@\u0022^7.37.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn     node_modules/eslint-config-next\r\nnpm error code EPERM\r\nnpm error syscall unlink\r\nnpm error path C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend\\node_modules\\lightningcss-win32-x64-msvc\\lightningcss.win32-x64-msvc.node\r\nnpm error errno -4048\r\nnpm error [Error: EPERM: operation not permitted, unlink \u0027C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend\\node_modules\\lightningcss-win32-x64-msvc\\lightningcss.win32-x64-msvc.node\u0027] {\r\nnpm error   errno: -4048,\r\nnpm error   code: \u0027EPERM\u0027,\r\nnpm error   syscall: \u0027unlink\u0027,\r\nnpm error   path: \u0027C:\\\\Users\\\\user\\\\OneDrive\\\\Desktop\\\\todo\\\\frontend\\\\node_modules\\\\lightningcss-win32-x64-msvc\\\\lightningcss.win32-x64-msvc.node\u0027\r\nnpm error }\r\nnpm error\r\nnpm error The operation was rejected by your operating system.\r\nnpm error It\u0027s possible that the file was already in use (by a text editor or antivirus),\r\nnpm error or that you lack permissions to access it.\r\nnpm error\r\nnpm error If you believe this might be a permissions issue, please double-ch\n\u2026[truncated]",
+    "assertions": [],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "ci"
+        ],
+        "cwd": "C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}
