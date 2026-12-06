@@ -50,18 +50,30 @@ function PasswordField({ id, label, autoComplete, onChange, describedBy, invalid
   );
 }
 
-export default function AuthForm({ mode }: { mode: "login" | "register" }) {
+export default function AuthForm({
+  mode,
+  showRegistrationSuccess = false,
+}: {
+  mode: "login" | "register";
+  showRegistrationSuccess?: boolean;
+}) {
   const registering = mode === "register";
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [passwordRuleErrors, setPasswordRuleErrors] = useState<string[]>([]);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [pending, setPending] = useState(false);
   const missingRules = passwordRules.filter((rule) => !rule.test(password));
   const level = missingRules.length === 0 ? "Strong" : missingRules.length <= 2 ? "Medium" : "Weak";
   const filledSegments = { Weak: 1, Medium: 2, Strong: 3 }[level];
   const showFeedback = registering && password.length > 0;
+
+  const successMessage = success || (
+    showRegistrationSuccess ? "Account registered successfully. Please log in." : ""
+  );
+
   function clearField(field: Field) {
     setFieldErrors((current) => ({
       ...current,
@@ -83,6 +95,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setSuccess("");
     setFieldErrors({});
     setPasswordRuleErrors([]);
     const formElement = event.currentTarget;
@@ -132,7 +145,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     try {
       const response = await postAuth(mode, data);
       if (response.ok) {
-        router.replace(registering ? "/login" : "/tasks");
+        router.replace(registering ? "/login?registered=true" : "/tasks");
         return;
       }
       const result = await response.json().catch(() => null) as { message?: string; fieldErrors?: FieldErrors } | null;
@@ -228,6 +241,14 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         <Link href={registering ? "/login" : "/register"}>{registering ? "Log in" : "Sign up"}</Link>
       </p>
       <ActionToast message={error} onDismiss={() => setError("")} />
+      <ActionToast
+        message={successMessage}
+        type="success"
+        onDismiss={() => {
+          setSuccess("");
+          if (showRegistrationSuccess) router.replace("/login");
+        }}
+      />
     </>
   );
 }

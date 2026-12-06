@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import TaskForm from "./TaskForm";
 import ActionToast from "@/components/ActionToast";
@@ -27,6 +28,31 @@ const filters: { value: TaskFilter; label: string }[] = [
 ];
 
 type View = "card" | "list";
+type TaskQueryData = { accountName: string; tasks: Task[] };
+
+const taskQueryKey = ["tasks"] as const;
+const emptyTasks: Task[] = [];
+const statusActions: Record<TaskStatus, {
+  label: string;
+  next: TaskStatus;
+  successMessage: string;
+}> = {
+  TODO: {
+    label: "Start task",
+    next: "IN_PROGRESS",
+    successMessage: "Task moved to In Progress.",
+  },
+  IN_PROGRESS: {
+    label: "Mark complete",
+    next: "COMPLETED",
+    successMessage: "Task marked as completed.",
+  },
+  COMPLETED: {
+    label: "Reopen",
+    next: "TODO",
+    successMessage: "Task reopened.",
+  },
+};
 
 function formattedDate(value: string) {
   return new Date(value + "T00:00:00").toLocaleDateString(undefined, {
@@ -36,30 +62,86 @@ function formattedDate(value: string) {
   });
 }
 
-function TaskStatusSelect({
+function EditIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="m15 5 4 4M4 20l4.5-1 10-10a2.12 2.12 0 0 0-3-3l-10 10L4 20Z" />
+    </svg>
+  );
+}
+
+function DeleteIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M3 6h18M8 6V4h8v2m2 0-1 14H7L6 6m4 4v6m4-6v6" />
+    </svg>
+  );
+}
+
+function GridIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="3" y="3" width="7" height="7" rx="1" />
+      <rect x="14" y="3" width="7" height="7" rx="1" />
+      <rect x="3" y="14" width="7" height="7" rx="1" />
+      <rect x="14" y="14" width="7" height="7" rx="1" />
+    </svg>
+  );
+}
+
+function ListIcon() {
+  return (
+    <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M9 6h12M9 12h12M9 18h12" />
+      <path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth="3" />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg className={styles.metaIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <rect x="3" y="5" width="18" height="16" rx="2" />
+      <path d="M16 3v4M8 3v4M3 10h18" />
+    </svg>
+  );
+}
+
+function TaskMeta({
   task,
-  disabled,
-  onChange,
+  busy,
+  onStatusChange,
 }: {
   task: Task;
-  disabled: boolean;
-  onChange: (status: TaskStatus) => void;
+  busy: boolean;
+  onStatusChange: (status: TaskStatus) => void;
 }) {
+  const statusLabel = taskStatuses.find((status) => status.value === task.status)?.label ?? task.status;
+  const action = statusActions[task.status];
+
   return (
-    <select
-      className={styles.statusSelect}
-      aria-label={`Status for ${task.title}`}
-      value={task.status}
-      disabled={disabled}
-      onChange={(event) => {
-        const status = taskStatuses.find((item) => item.value === event.target.value)?.value;
-        if (status) onChange(status);
-      }}
-    >
-      {taskStatuses.map((status) => (
-        <option key={status.value} value={status.value}>{status.label}</option>
-      ))}
-    </select>
+    <div className={styles.taskMeta}>
+      <div className={styles.taskStatusLine}>
+        <span className={styles.statusLabel}>{statusLabel}</span>
+        <button
+          type="button"
+          className={styles.statusActionButton}
+          disabled={busy}
+          onClick={() => onStatusChange(action.next)}
+        >
+          {action.label}
+        </button>
+      </div>
+      <time className={styles.dueDate} dateTime={task.dueDate}>
+        <CalendarIcon />
+        <span>Due {formattedDate(task.dueDate)}</span>
+      </time>
+    </div>
   );
 }
 
@@ -76,13 +158,13 @@ function TaskActions({
 }) {
   return (
     <div className={styles.cardActions}>
-      <button type="button" className={styles.editButton} disabled={busy}
-        aria-label={`Edit ${task.title}`} onClick={onEdit}>
-        Edit
+      <button type="button" className={`${styles.editButton} ${styles.iconButton}`} disabled={busy}
+        aria-label={`Edit ${task.title}`} title={`Edit ${task.title}`} onClick={onEdit}>
+        <EditIcon />
       </button>
-      <button type="button" className={styles.deleteButton} disabled={busy}
-        aria-label={`Delete ${task.title}`} onClick={onDelete}>
-        Delete
+      <button type="button" className={`${styles.deleteButton} ${styles.iconButton}`} disabled={busy}
+        aria-label={`Delete ${task.title}`} title={`Delete ${task.title}`} onClick={onDelete}>
+        <DeleteIcon />
       </button>
     </div>
   );
@@ -103,14 +185,13 @@ function TaskCard({
 }) {
   return (
     <article className={styles.card} aria-label={`Task ${task.title}`}>
-      <h2 className={styles.taskTitle}>{task.title}</h2>
-      <p className={styles.description}>{task.description || "No description provided."}</p>
-      <div className={styles.cardBottom}>
-        <div className={styles.taskMeta}>
-          <TaskStatusSelect task={task} disabled={busy} onChange={onStatusChange} />
-          <time dateTime={task.dueDate}>Due {formattedDate(task.dueDate)}</time>
-        </div>
+      <div className={styles.cardHeader}>
+        <h2 className={styles.taskTitle}>{task.title}</h2>
         <TaskActions task={task} busy={busy} onEdit={onEdit} onDelete={onDelete} />
+      </div>
+      {task.description && <p className={styles.description}>{task.description}</p>}
+      <div className={styles.cardBottom}>
+        <TaskMeta task={task} busy={busy} onStatusChange={onStatusChange} />
       </div>
     </article>
   );
@@ -132,29 +213,72 @@ function TaskRow({
   return (
     <div className={styles.listRow} role="listitem" aria-label={`Task ${task.title}`}>
       <div className={styles.listMain}>
-        <h2 className={styles.taskTitle}>{task.title}</h2>
-        <p className={styles.description}>{task.description || "No description provided."}</p>
+        <div className={styles.listHeader}>
+          <h2 className={styles.taskTitle}>{task.title}</h2>
+          <TaskActions task={task} busy={busy} onEdit={onEdit} onDelete={onDelete} />
+        </div>
+        {task.description && <p className={styles.description}>{task.description}</p>}
+        <TaskMeta task={task} busy={busy} onStatusChange={onStatusChange} />
       </div>
-      <div className={styles.listStatus}>
-        <TaskStatusSelect task={task} disabled={busy} onChange={onStatusChange} />
+    </div>
+  );
+}
+
+function TaskSkeletons({ view }: { view: View }) {
+  if (view === "list") {
+    return (
+      <div className={styles.listSurface} aria-hidden="true">
+        {Array.from({ length: 5 }, (_, index) => (
+          <div className={`${styles.listRow} ${styles.skeletonRow}`} key={index} data-testid="task-skeleton">
+            <div className={styles.listMain}>
+              <div className={styles.listHeader}>
+                <span className={`${styles.skeleton} ${styles.skeletonTitle}`} />
+                <span className={`${styles.skeleton} ${styles.skeletonActions}`} />
+              </div>
+              <span className={`${styles.skeleton} ${styles.skeletonLine}`} />
+              <div className={styles.skeletonMeta}>
+                <div className={styles.skeletonStatusLine}>
+                  <span className={`${styles.skeleton} ${styles.skeletonStatus}`} />
+                  <span className={`${styles.skeleton} ${styles.skeletonStatusAction}`} />
+                </div>
+                <span className={`${styles.skeleton} ${styles.skeletonDate}`} />
+              </div>
+            </div>
+          </div>
+        ))}
       </div>
-      <time className={styles.listDue} dateTime={task.dueDate}>Due {formattedDate(task.dueDate)}</time>
-      <div className={styles.rowActions}>
-        <TaskActions task={task} busy={busy} onEdit={onEdit} onDelete={onDelete} />
-      </div>
+    );
+  }
+
+  return (
+    <div className={styles.cardGrid} aria-hidden="true">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div className={`${styles.card} ${styles.skeletonCard}`} key={index} data-testid="task-skeleton">
+          <div className={styles.cardHeader}>
+            <span className={`${styles.skeleton} ${styles.skeletonTitle}`} />
+            <span className={`${styles.skeleton} ${styles.skeletonActions}`} />
+          </div>
+          <span className={`${styles.skeleton} ${styles.skeletonLine}`} />
+          <span className={`${styles.skeleton} ${styles.skeletonLineShort}`} />
+          <div className={styles.skeletonMeta}>
+            <div className={styles.skeletonStatusLine}>
+              <span className={`${styles.skeleton} ${styles.skeletonStatus}`} />
+              <span className={`${styles.skeleton} ${styles.skeletonStatusAction}`} />
+            </div>
+            <span className={`${styles.skeleton} ${styles.skeletonDate}`} />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
 export default function TasksPage() {
   const router = useRouter();
-  const [tasks, setTasks] = useState<Task[]>([]);
-  const [accountName, setAccountName] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadError, setLoadError] = useState("");
+  const queryClient = useQueryClient();
   const [loadErrorDismissed, setLoadErrorDismissed] = useState(false);
   const [actionError, setActionError] = useState("");
-  const [retryCount, setRetryCount] = useState(0);
+  const [actionSuccess, setActionSuccess] = useState("");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<TaskFilter>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
@@ -163,6 +287,81 @@ export default function TasksPage() {
   const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [pendingTaskIds, setPendingTaskIds] = useState<Set<number>>(new Set());
 
+  const tasksQuery = useQuery<TaskQueryData>({
+    queryKey: taskQueryKey,
+    queryFn: async ({ signal }) => {
+      const accountResponse = await fetchAccount(signal);
+      if (accountResponse.status === 401 || accountResponse.status === 403) {
+        throw new SessionExpiredError();
+      }
+      if (!accountResponse.ok) throw new Error("Unable to load your account.");
+      const account = await accountResponse.json() as { name: string };
+      return {
+        accountName: account.name,
+        tasks: await listTasks(signal),
+      };
+    },
+  });
+  const tasks = tasksQuery.data?.tasks ?? emptyTasks;
+  const accountName = tasksQuery.data?.accountName ?? "";
+  const isLoading = !tasksQuery.data && tasksQuery.isFetching;
+  const sessionExpired = tasksQuery.error instanceof SessionExpiredError;
+  const loadError = tasksQuery.isError && !sessionExpired
+    ? tasksQuery.error instanceof TaskApiError
+      ? tasksQuery.error.message
+      : "Unable to load your tasks. Please try again."
+    : "";
+
+  useEffect(() => {
+    if (!sessionExpired) return;
+    queryClient.removeQueries({ queryKey: taskQueryKey });
+    router.replace("/login");
+  }, [queryClient, router, sessionExpired]);
+
+  function updateCachedTasks(update: (current: Task[]) => Task[]) {
+    if (!queryClient.getQueryData<TaskQueryData>(taskQueryKey)) {
+      void queryClient.invalidateQueries({ queryKey: taskQueryKey });
+      return;
+    }
+    queryClient.setQueryData<TaskQueryData>(taskQueryKey, (current) => current
+      ? { ...current, tasks: orderTasks(update(current.tasks)) }
+      : current);
+  }
+
+  const saveMutation = useMutation({
+    mutationFn: ({ task, input }: { task: Task | null; input: TaskInput }) => (
+      task ? updateTask(task.id, input) : createTask(input)
+    ),
+    onSuccess: (saved, { task }) => {
+      updateCachedTasks((current) => task
+        ? current.map((item) => item.id === saved.id ? saved : item)
+        : [...current, saved]);
+      setActionError("");
+      setActionSuccess(task ? "Task updated successfully." : "New task created successfully.");
+    },
+  });
+  const statusMutation = useMutation({
+    mutationFn: ({ task, status }: { task: Task; status: TaskStatus }) => updateTask(task.id, {
+      title: task.title,
+      description: task.description,
+      dueDate: task.dueDate,
+      status,
+    }),
+    onSuccess: (updated) => {
+      updateCachedTasks((current) => current.map((item) => item.id === updated.id ? updated : item));
+    },
+  });
+  const deleteMutation = useMutation({
+    mutationFn: async (task: Task) => {
+      await deleteTask(task.id);
+      return task.id;
+    },
+    onSuccess: (id) => {
+      updateCachedTasks((current) => current.filter((item) => item.id !== id));
+      setActionSuccess("Task deleted successfully.");
+    },
+  });
+
   const filteredTasks = useMemo(
     () => filterTasks(tasks, search, statusFilter),
     [tasks, search, statusFilter],
@@ -170,40 +369,6 @@ export default function TasksPage() {
   const pageCount = pageCountFor(filteredTasks, pageSize);
   const page = Math.min(currentPage, pageCount);
   const visibleTasks = tasksForPage(filteredTasks, page, pageSize);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      setIsLoading(true);
-      setLoadError("");
-      try {
-        const accountResponse = await fetchAccount(controller.signal);
-        if (accountResponse.status === 401 || accountResponse.status === 403) {
-          router.replace("/login");
-          return;
-        }
-        if (!accountResponse.ok) throw new Error("Unable to load your account.");
-        const account = await accountResponse.json() as { name: string };
-        const result = await listTasks(controller.signal);
-        if (controller.signal.aborted) return;
-        setAccountName(account.name);
-        setTasks(result);
-      } catch (error) {
-        if (controller.signal.aborted) return;
-        if (error instanceof SessionExpiredError) {
-          router.replace("/login");
-          return;
-        }
-        setLoadError(error instanceof TaskApiError
-          ? error.message
-          : "Unable to load your tasks. Please try again.");
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [retryCount, router]);
 
   function redirectIfSessionExpired(error: unknown) {
     if (!(error instanceof SessionExpiredError)) return false;
@@ -221,26 +386,18 @@ export default function TasksPage() {
   }
 
   async function saveTask(input: TaskInput) {
-    const saved = editingTask
-      ? await updateTask(editingTask.id, input)
-      : await createTask(input);
-    setTasks((current) => orderTasks(editingTask
-      ? current.map((task) => task.id === saved.id ? saved : task)
-      : [...current, saved]));
     setActionError("");
+    setActionSuccess("");
+    await saveMutation.mutateAsync({ task: editingTask, input });
   }
 
   async function changeStatus(task: Task, status: TaskStatus) {
     setActionError("");
+    setActionSuccess("");
     setTaskPending(task.id, true);
     try {
-      const updated = await updateTask(task.id, {
-        title: task.title,
-        description: task.description,
-        dueDate: task.dueDate,
-        status,
-      });
-      setTasks((current) => orderTasks(current.map((item) => item.id === task.id ? updated : item)));
+      await statusMutation.mutateAsync({ task, status });
+      setActionSuccess(statusActions[task.status].successMessage);
     } catch (error) {
       if (!redirectIfSessionExpired(error)) {
         setActionError(error instanceof TaskApiError
@@ -255,10 +412,10 @@ export default function TasksPage() {
   async function removeTask(task: Task) {
     if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
     setActionError("");
+    setActionSuccess("");
     setTaskPending(task.id, true);
     try {
-      await deleteTask(task.id);
-      setTasks((current) => current.filter((item) => item.id !== task.id));
+      await deleteMutation.mutateAsync(task);
     } catch (error) {
       if (!redirectIfSessionExpired(error)) {
         setActionError(error instanceof TaskApiError
@@ -272,9 +429,11 @@ export default function TasksPage() {
 
   async function logout() {
     setActionError("");
+    setActionSuccess("");
     try {
       const response = await postAuth("logout");
       if (!response.ok) throw new Error("Unable to log out. Please try again.");
+      queryClient.clear();
       router.replace("/login");
     } catch {
       setActionError("Unable to log out. Please try again.");
@@ -288,42 +447,43 @@ export default function TasksPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.shell}>
+      <div className={styles.headerBand}>
         <header className={styles.topbar}>
           <Link className={styles.brand} href="/tasks" aria-label="Todo home">
             <span className={styles.brandMark} aria-hidden="true">✓</span>
             Todo
           </Link>
-          <div className={styles.filterGroup} role="group" aria-label="Task status filter">
-            {filters.map((filter) => (
-              <button
-                type="button"
-                key={filter.value}
-                className={`${styles.filterButton} ${statusFilter === filter.value ? styles.filterActive : ""}`}
-                aria-pressed={statusFilter === filter.value}
-                onClick={() => {
-                  setStatusFilter(filter.value);
-                  setCurrentPage(1);
-                }}
-              >
-                {filter.label}
+          <div className={styles.topbarControls}>
+            <div className={styles.filterGroup} role="group" aria-label="Task status filter">
+              {filters.map((filter) => (
+                <button
+                  type="button"
+                  key={filter.value}
+                  className={`${styles.filterButton} ${statusFilter === filter.value ? styles.filterActive : ""}`}
+                  aria-pressed={statusFilter === filter.value}
+                  onClick={() => {
+                    setStatusFilter(filter.value);
+                    setCurrentPage(1);
+                  }}
+                >
+                  {filter.label}
+                </button>
+              ))}
+            </div>
+            <div className={styles.headerActions}>
+              <button type="button" className={styles.logoutButton} onClick={() => void logout()}>
+                Log out
               </button>
-            ))}
+            </div>
           </div>
         </header>
+      </div>
 
+      <div className={styles.shell}>
         <section className={styles.titleRow} aria-labelledby="tasks-heading">
           <div>
             <h1 className={styles.title} id="tasks-heading">My Tasks</h1>
             {accountName && <p className={styles.welcome}>Welcome, {accountName}.</p>}
-          </div>
-          <div className={styles.headerActions}>
-            <button type="button" className={styles.newButton} onClick={() => openForm(null)}>
-              + New Task
-            </button>
-            <button type="button" className={styles.logoutButton} onClick={() => void logout()}>
-              Log out
-            </button>
           </div>
         </section>
 
@@ -342,44 +502,56 @@ export default function TasksPage() {
               }}
             />
           </label>
-          <div className={styles.viewToggle} role="group" aria-label="Task view">
-            <button
-              type="button"
-              className={`${styles.viewButton} ${view === "card" ? styles.viewActive : ""}`}
-              aria-pressed={view === "card"}
-              aria-label="Card view"
-              onClick={() => setView("card")}
-            >
-              Card
+          <div className={styles.toolbarActions}>
+            <button type="button" className={styles.newButton} onClick={() => openForm(null)}>
+              + New Task
             </button>
-            <button
-              type="button"
-              className={`${styles.viewButton} ${view === "list" ? styles.viewActive : ""}`}
-              aria-pressed={view === "list"}
-              aria-label="List view"
-              onClick={() => setView("list")}
-            >
-              List
-            </button>
+            <div className={styles.viewToggle} role="group" aria-label="Task view">
+              <button
+                type="button"
+                className={`${styles.viewButton} ${view === "card" ? styles.viewActive : ""}`}
+                aria-pressed={view === "card"}
+                aria-label="Card view"
+                title="Card view"
+                onClick={() => setView("card")}
+              >
+                <GridIcon />
+              </button>
+              <button
+                type="button"
+                className={`${styles.viewButton} ${view === "list" ? styles.viewActive : ""}`}
+                aria-pressed={view === "list"}
+                aria-label="List view"
+                title="List view"
+                onClick={() => setView("list")}
+              >
+                <ListIcon />
+              </button>
+            </div>
           </div>
         </div>
 
         <ActionToast
-          message={actionError || (loadErrorDismissed ? "" : loadError)}
+          message={actionError || actionSuccess || (loadErrorDismissed ? "" : loadError)}
+          type={actionError || (!actionSuccess && !loadErrorDismissed && loadError) ? "error" : "success"}
           onDismiss={() => {
             if (actionError) setActionError("");
+            else if (actionSuccess) setActionSuccess("");
             else setLoadErrorDismissed(true);
           }}
         />
 
         {isLoading ? (
-          <div className={styles.loadingState} role="status"><p>Loading tasks…</p></div>
+          <div className={styles.loadingState} role="status" aria-label="Loading tasks">
+            <span className="sr-only">Loading tasks</span>
+            <TaskSkeletons view={view} />
+          </div>
         ) : loadError ? (
           <div className={styles.errorState}>
             <p>Tasks are unavailable. Use Try again to reload them.</p>
             <button type="button" className={styles.newButton} onClick={() => {
               setLoadErrorDismissed(false);
-              setRetryCount((count) => count + 1);
+              void tasksQuery.refetch();
             }}>
               Try again
             </button>

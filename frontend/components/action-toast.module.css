@@ -17,6 +17,11 @@
   box-shadow: 0 8px 28px rgb(48 21 17 / 18%);
 }
 
+.success {
+  border-color: #BEA18E;
+  border-left-color: #510000;
+}
+
 .toast p {
   margin: 0;
   line-height: 1.45;

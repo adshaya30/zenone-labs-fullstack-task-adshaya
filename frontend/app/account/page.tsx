@@ -45,7 +45,7 @@ export default function AccountPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#e3cbbf] p-6 text-[#510000]">
+    <main className="flex min-h-screen items-center justify-center bg-[#fffaf3] p-6 text-[#510000]">
       <section className="w-full max-w-md rounded-2xl bg-white p-8">
         <h1 className="text-3xl font-semibold">Todo</h1>
         {name ? <p className="mt-4">Welcome, {name}.</p> : !error && <p role="status" className="mt-4">Loading account…</p>}
