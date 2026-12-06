@@ -2,7 +2,7 @@
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  background: #fff;
+  background: #FFFAF3;
   color: #510000;
 }
 
@@ -26,7 +26,7 @@
 }
 
 .imageSide {
-  background-color: #e3cbbf;
+  background-color: #FFFAF3;
 }
 
 .title {

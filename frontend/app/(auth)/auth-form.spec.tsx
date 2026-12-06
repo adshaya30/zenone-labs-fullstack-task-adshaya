@@ -3,12 +3,14 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import AuthForm from "./auth-form";
+import LoginForm from "./login/login-form";
 import { postAuth } from "@/lib/auth-client";
 
-const router = vi.hoisted(() => ({ replace: vi.fn() }));
+const router = vi.hoisted(() => ({ replace: vi.fn(), search: "" }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => router,
+  useSearchParams: () => new URLSearchParams(router.search),
 }));
 
 vi.mock("@/lib/auth-client", async (importOriginal) => {
@@ -23,6 +25,7 @@ afterEach(() => {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  router.search = "";
   vi.mocked(postAuth).mockResolvedValue(new Response(null, { status: 204 }));
 });
 
@@ -115,5 +118,25 @@ describe("authentication form errors", () => {
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("Email already registered");
+  });
+
+  it("shows registration success on the login page after redirect", async () => {
+    render(<AuthForm mode="register" />);
+    fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Ada" } });
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "ada@example.com" } });
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "Valid-pass1" } });
+    fireEvent.change(screen.getByLabelText("Confirm password"), { target: { value: "Valid-pass1" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/login?registered=true"));
+    cleanup();
+    router.search = "registered=true";
+    render(<LoginForm />);
+
+    expect((await screen.findByRole("status")).textContent).toContain(
+      "Account registered successfully. Please log in.",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss notification" }));
+    expect(router.replace).toHaveBeenLastCalledWith("/login");
   });
 });
