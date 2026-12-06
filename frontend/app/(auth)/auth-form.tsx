@@ -3,15 +3,16 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import ActionToast from "@/components/ActionToast";
 import { postAuth } from "@/lib/auth-client";
 import styles from "./auth.module.css";
 
 const passwordRules = [
-  { label: "At least 8 characters", test: (value: string) => value.length >= 8 },
-  { label: "One uppercase letter", test: (value: string) => /[A-Z]/.test(value) },
-  { label: "One lowercase letter", test: (value: string) => /[a-z]/.test(value) },
-  { label: "One number", test: (value: string) => /[0-9]/.test(value) },
-  { label: "One special character", test: (value: string) => /[\p{P}\p{S}]/u.test(value) },
+  { message: "Password must be at least 8 characters", test: (value: string) => value.length >= 8 },
+  { message: "Password must contain at least 1 number", test: (value: string) => /[0-9]/.test(value) },
+  { message: "Password must contain at least 1 lowercase letter", test: (value: string) => /[a-z]/.test(value) },
+  { message: "Password must contain at least 1 uppercase letter", test: (value: string) => /[A-Z]/.test(value) },
+  { message: "Password must contain at least 1 special character", test: (value: string) => /[\p{P}\p{S}]/u.test(value) },
 ];
 
 type Field = "name" | "email" | "password" | "confirmPassword";
@@ -54,6 +55,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const [password, setPassword] = useState("");
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [passwordRuleErrors, setPasswordRuleErrors] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const missingRules = passwordRules.filter((rule) => !rule.test(password));
@@ -64,13 +66,15 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     setFieldErrors((current) => ({
       ...current,
       [field]: undefined,
-      ...(field === "password" && current.confirmPassword === "Passwords do not match."
+      ...(field === "password" && current.confirmPassword === "Passwords do not match"
         ? { confirmPassword: undefined } : {}),
     }));
+    if (field === "password") setPasswordRuleErrors([]);
   }
 
   function showFieldErrors(errors: FieldErrors, form: HTMLFormElement) {
     setFieldErrors(errors);
+    setPasswordRuleErrors([]);
     const first = (["name", "email", "password", "confirmPassword"] as const)
       .find((field) => errors[field]);
     if (first) form.querySelector<HTMLInputElement>("#" + first)?.focus();
@@ -80,6 +84,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     event.preventDefault();
     setError("");
     setFieldErrors({});
+    setPasswordRuleErrors([]);
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const data = {
@@ -93,29 +98,33 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
     const errors: FieldErrors = {};
     if (!data.email) {
-      errors.email = "Enter your email address.";
+      errors.email = "Email is required";
     } else if (!/^[^\s@]+@[^\s@]+$/.test(data.email)) {
-      errors.email = "Enter a valid email address including @, such as name@example.com.";
+      errors.email = "Invalid email format";
     }
-    if (!data.password.trim()) errors.password = "Enter your password.";
+    if (!data.password.trim()) errors.password = "Password is required";
+    let missingPasswordRules: string[] = [];
 
     if (registering) {
       setPassword(data.password);
-      if (!data.name) errors.name = "Enter your name.";
-      if (!errors.password) {
-        const missing = passwordRules.filter((rule) => !rule.test(data.password));
-        if (missing.length > 0) {
-          errors.password = "Still needed: " + missing.map((rule) => rule.label.toLowerCase()).join(", ") + ".";
-        }
+      if (!data.name) errors.name = "Full name is required";
+      if (data.password) {
+        missingPasswordRules = passwordRules
+          .filter((rule) => !rule.test(data.password))
+          .map((rule) => rule.message);
       }
       if (!data.confirmPassword?.trim()) {
-        errors.confirmPassword = "Confirm your password.";
+        errors.confirmPassword = "Confirm password is required";
       } else if (data.password !== data.confirmPassword) {
-        errors.confirmPassword = "Passwords do not match.";
+        errors.confirmPassword = "Passwords do not match";
       }
     }
-    if (Object.keys(errors).length > 0) {
+    if (Object.keys(errors).length > 0 || missingPasswordRules.length > 0) {
       showFieldErrors(errors, formElement);
+      setPasswordRuleErrors(missingPasswordRules);
+      if (missingPasswordRules.length > 0 && !errors.name && !errors.email) {
+        formElement.querySelector<HTMLInputElement>("#password")?.focus();
+      }
       return;
     }
 
@@ -123,7 +132,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     try {
       const response = await postAuth(mode, data);
       if (response.ok) {
-        router.replace(registering ? "/login" : "/account");
+        router.replace(registering ? "/login" : "/tasks");
         return;
       }
       const result = await response.json().catch(() => null) as { message?: string; fieldErrors?: FieldErrors } | null;
@@ -133,7 +142,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       }
       setError(result?.message || (registering
         ? "Unable to create an account. Check your details and try again."
-        : "Unable to log in. Check your credentials or try again later."));
+        : "Invalid email or password. Please try again."));
     } catch {
       setError("Unable to connect. Please try again.");
     } finally {
@@ -147,7 +156,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       <form onSubmit={submit} className={styles.form} noValidate>
         {registering && (
           <div className={styles.field}>
-            <label htmlFor="name">Name</label>
+            <label htmlFor="name">Full name</label>
             <input id="name" name="name" autoComplete="name" maxLength={100} required
               aria-invalid={!!fieldErrors.name}
               aria-describedby={fieldErrors.name ? "name-error" : undefined}
@@ -169,12 +178,22 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             if (registering) setPassword(value);
             clearField("password");
           }}
-          invalid={!!fieldErrors.password}
+          invalid={!!fieldErrors.password || passwordRuleErrors.length > 0}
           describedBy={[
-            showFeedback ? "password-requirements" : "",
             fieldErrors.password ? "password-error" : "",
+            ...passwordRuleErrors.map((_, index) => "password-rule-error-" + index),
           ].filter(Boolean).join(" ") || undefined} />
         <FieldError field="password" message={fieldErrors.password} />
+        {passwordRuleErrors.map((message, index) => (
+          <p
+            key={message}
+            id={"password-rule-error-" + index}
+            className={styles.fieldError}
+            role="alert"
+          >
+            {message}
+          </p>
+        ))}
         {registering ? (
           <>
             {showFeedback && (
@@ -185,17 +204,6 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
                     <span key={segment} data-filled={segment <= filledSegments} />
                   ))}
                 </div>
-                <ul className={styles.rules} id="password-requirements" aria-label="Password requirements">
-                  {passwordRules.map((rule) => {
-                    const met = !missingRules.includes(rule);
-                    return (
-                      <li key={rule.label} className={met ? styles.met : undefined}>
-                        <span aria-hidden="true">{met ? "✓" : "○"}</span>
-                        {rule.label}<span className="sr-only">{met ? " met" : " pending"}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
               </div>
             )}
             <PasswordField id="confirmPassword" label="Confirm password" autoComplete="new-password"
@@ -211,7 +219,6 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
             <small id="upcoming-auth">Coming soon</small>
           </div>
         )}
-        {error && <p className={styles.error} role="alert">{error}</p>}
         <button className={styles.primary} type="submit" disabled={pending}>
           {pending ? "Please wait…" : registering ? "Create account" : "Log in"}
         </button>
@@ -220,6 +227,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
         {registering ? "Already have an account? " : "Don’t have an account? "}
         <Link href={registering ? "/login" : "/register"}>{registering ? "Log in" : "Sign up"}</Link>
       </p>
+      <ActionToast message={error} onDismiss={() => setError("")} />
     </>
   );
 }
