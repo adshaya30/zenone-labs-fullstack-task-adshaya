@@ -81,7 +81,7 @@ public class AuthController {
 
     @GetMapping("/me")
     public Map<String, String> me(@AuthenticationPrincipal Jwt jwt) {
-        return Map.of("name", jwt.getClaimAsString("name"));
+        return Map.of("name", jwt.getClaimAsString("name"), "role", jwt.getClaimAsString("role"));
     }
 
     @PostMapping("/logout")

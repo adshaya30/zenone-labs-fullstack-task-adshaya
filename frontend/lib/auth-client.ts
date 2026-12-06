@@ -40,6 +40,6 @@ export async function fetchWithRefresh(path: string, init: RequestInit = {}) {
   return retry;
 }
 
-export function fetchAccount(signal: AbortSignal) {
+export function fetchAccount(signal?: AbortSignal) {
   return fetchWithRefresh("/api/auth/me", { signal });
 }
