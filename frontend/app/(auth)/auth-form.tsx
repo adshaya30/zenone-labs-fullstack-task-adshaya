@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import ActionToast from "@/components/ActionToast";
-import { postAuth } from "@/lib/auth-client";
+import { fetchAccount, postAuth } from "@/lib/auth-client";
 import styles from "./auth.module.css";
 
 const passwordRules = [
@@ -145,7 +145,15 @@ export default function AuthForm({
     try {
       const response = await postAuth(mode, data);
       if (response.ok) {
-        router.replace(registering ? "/login?registered=true" : "/tasks");
+        if (registering) {
+          router.replace("/login?registered=true");
+          return;
+        }
+
+        const accountResponse = await fetchAccount();
+        if (!accountResponse.ok) throw new Error("Unable to load account.");
+        const account = (await accountResponse.json()) as { role?: string };
+        router.replace(account.role === "ADMIN" ? "/admin" : "/tasks");
         return;
       }
       const result = await response.json().catch(() => null) as { message?: string; fieldErrors?: FieldErrors } | null;
