@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import Home from "./page";
 
 describe("home page", () => {
-  it("renders only the Todo heading", () => {
+  it("renders the Todo heading with links to both auth screens", () => {
     const markup = renderToStaticMarkup(<Home />);
-    const text = markup.replace(/<[^>]+>/g, "");
 
     expect(markup).toMatch(/<h1(?:\s[^>]*)?>Todo<\/h1>/);
-    expect(text).toBe("Todo");
+    expect(markup).toContain('href="/login"');
+    expect(markup).toContain('href="/register"');
   });
 });
