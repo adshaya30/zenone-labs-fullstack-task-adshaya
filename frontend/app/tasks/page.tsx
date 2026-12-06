@@ -112,6 +112,16 @@ function CalendarIcon() {
   );
 }
 
+function SearchIcon() {
+  return (
+    <svg className={styles.searchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="10.8" cy="10.8" r="6.8" />
+      <path d="m16 16 4.2 4.2" />
+    </svg>
+  );
+}
+
 function TaskMeta({
   task,
   busy,
@@ -285,6 +295,7 @@ export default function TasksPage() {
   const [view, setView] = useState<View>("card");
   const [formOpen, setFormOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [taskToDelete, setTaskToDelete] = useState<Task | null>(null);
   const [pendingTaskIds, setPendingTaskIds] = useState<Set<number>>(new Set());
 
   const tasksQuery = useQuery<TaskQueryData>({
@@ -409,8 +420,14 @@ export default function TasksPage() {
     }
   }
 
-  async function removeTask(task: Task) {
-    if (!window.confirm(`Delete "${task.title}"? This cannot be undone.`)) return;
+  function requestDelete(task: Task) {
+    setTaskToDelete(task);
+  }
+
+  async function confirmDelete() {
+    const task = taskToDelete;
+    if (!task) return;
+    setTaskToDelete(null);
     setActionError("");
     setActionSuccess("");
     setTaskPending(task.id, true);
@@ -489,7 +506,7 @@ export default function TasksPage() {
 
         <div className={styles.toolbar}>
           <label className={styles.searchWrap}>
-            <span className={styles.searchIcon} aria-hidden="true">⌕</span>
+            <SearchIcon />
             <span className="sr-only">Search tasks</span>
             <input
               className={styles.searchInput}
@@ -572,7 +589,7 @@ export default function TasksPage() {
                 busy={pendingTaskIds.has(task.id)}
                 onStatusChange={(status) => void changeStatus(task, status)}
                 onEdit={() => openForm(task)}
-                onDelete={() => void removeTask(task)}
+                onDelete={() => requestDelete(task)}
               />
             ))}
           </div>
@@ -585,7 +602,7 @@ export default function TasksPage() {
                 busy={pendingTaskIds.has(task.id)}
                 onStatusChange={(status) => void changeStatus(task, status)}
                 onEdit={() => openForm(task)}
-                onDelete={() => void removeTask(task)}
+                onDelete={() => requestDelete(task)}
               />
             ))}
           </div>
@@ -621,6 +638,46 @@ export default function TasksPage() {
           onClose={() => setFormOpen(false)}
           onSave={saveTask}
         />
+      )}
+      {taskToDelete && (
+        <div
+          className={styles.modalBackdrop}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setTaskToDelete(null);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setTaskToDelete(null);
+          }}
+        >
+          <section
+            className={`${styles.dialog} ${styles.confirmDialog}`}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="delete-task-title"
+            aria-describedby="delete-task-description"
+            tabIndex={-1}
+          >
+            <div className={styles.dialogHeader}>
+              <h2 className={styles.dialogTitle} id="delete-task-title">Delete task?</h2>
+            </div>
+            <p className={styles.confirmMessage} id="delete-task-description">
+              Delete &quot;{taskToDelete.title}&quot;? This cannot be undone.
+            </p>
+            <div className={styles.dialogActions}>
+              <button
+                type="button"
+                className={styles.cancelButton}
+                autoFocus
+                onClick={() => setTaskToDelete(null)}
+              >
+                Cancel
+              </button>
+              <button type="button" className={styles.deleteConfirmButton} onClick={() => void confirmDelete()}>
+                Delete task
+              </button>
+            </div>
+          </section>
+        </div>
       )}
     </main>
   );

@@ -126,6 +126,13 @@ describe("My Tasks dashboard", () => {
     expect(newTaskButton.parentElement).not.toBe(logoutButton.parentElement);
   });
 
+  it("renders a magnifying-glass icon in the task search field", () => {
+    renderTasksPage();
+
+    const searchBox = screen.getByRole("searchbox", { name: "Search tasks" });
+    expect(searchBox.parentElement?.querySelector("svg")).toBeTruthy();
+  });
+
   it("searches and filters all 11 tasks before pagination in both views", async () => {
     renderTasksPage();
 
@@ -290,13 +297,16 @@ describe("My Tasks dashboard", () => {
       status: "IN_PROGRESS",
     }));
 
-    const confirmation = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(screen.getByRole("button", { name: "Delete Updated task" }));
-    expect(confirmation).toHaveBeenCalledOnce();
+    const confirmation = await screen.findByRole("alertdialog", { name: "Delete task?" });
+    expect(confirmation.textContent).toContain('Delete "Updated task"? This cannot be undone.');
+    fireEvent.click(within(confirmation).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(deleteTask).not.toHaveBeenCalled();
 
-    confirmation.mockReturnValue(true);
     fireEvent.click(screen.getByRole("button", { name: "Delete Updated task" }));
+    await screen.findByRole("alertdialog", { name: "Delete task?" });
+    fireEvent.click(screen.getByRole("button", { name: "Delete task" }));
     await waitFor(() => expect(screen.queryByRole("article", { name: "Task Updated task" })).toBeNull());
     await waitFor(() => expect(screen.getByRole("status").textContent).toContain("Task deleted successfully."));
     expect(deleteTask).toHaveBeenCalledWith(20);
@@ -324,11 +334,12 @@ describe("My Tasks dashboard", () => {
   it("shows task-not-found as a dismissible popup and keeps the task visible", async () => {
     vi.mocked(listTasks).mockResolvedValue([tasks[0]]);
     vi.mocked(deleteTask).mockRejectedValue(new TaskApiError("Task not found"));
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     renderTasksPage();
 
     await screen.findByRole("article", { name: "Task Task 1" });
     fireEvent.click(screen.getByRole("button", { name: "Delete Task 1" }));
+    await screen.findByRole("alertdialog", { name: "Delete task?" });
+    fireEvent.click(screen.getByRole("button", { name: "Delete task" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toContain("Task not found");
@@ -338,17 +349,17 @@ describe("My Tasks dashboard", () => {
   });
 
   it("moves back to the last available page when deleting its final task", async () => {
-    const confirmation = vi.spyOn(window, "confirm").mockReturnValue(true);
     renderTasksPage();
 
     await screen.findByRole("article", { name: "Task Task 1" });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     await screen.findByRole("article", { name: "Task Task 11" });
     fireEvent.click(screen.getByRole("button", { name: "Delete Task 11" }));
+    await screen.findByRole("alertdialog", { name: "Delete task?" });
+    fireEvent.click(screen.getByRole("button", { name: "Delete task" }));
 
     expect(await screen.findByText("Page 1 of 1")).toBeTruthy();
     expect(screen.queryByRole("article", { name: "Task Task 11" })).toBeNull();
-    expect(confirmation).toHaveBeenCalledOnce();
     expect(deleteTask).toHaveBeenCalledWith(11);
   });
 

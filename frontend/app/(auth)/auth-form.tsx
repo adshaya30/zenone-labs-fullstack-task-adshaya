@@ -165,6 +165,22 @@ export default function AuthForm({
 
   return (
     <>
+      <nav className={styles.modeTabs} aria-label="Account access">
+        <Link
+          href="/login"
+          className={`${styles.modeTab} ${!registering ? styles.modeTabActive : ""}`}
+          aria-current={!registering ? "page" : undefined}
+        >
+          Log in
+        </Link>
+        <Link
+          href="/register"
+          className={`${styles.modeTab} ${registering ? styles.modeTabActive : ""}`}
+          aria-current={registering ? "page" : undefined}
+        >
+          Create account
+        </Link>
+      </nav>
       <h1 className={styles.title}>{registering ? "Create account" : "Log in"}</h1>
       <form onSubmit={submit} className={styles.form} noValidate>
         {registering && (
@@ -226,10 +242,9 @@ export default function AuthForm({
             <FieldError field="confirmPassword" message={fieldErrors.confirmPassword} />
           </>
         ) : (
-          <div className={styles.options} aria-describedby="upcoming-auth">
+          <div className={styles.options}>
             <label><input type="checkbox" disabled /> Remember me</label>
             <button type="button" disabled>Forgot password?</button>
-            <small id="upcoming-auth">Coming soon</small>
           </div>
         )}
         <button className={styles.primary} type="submit" disabled={pending}>
