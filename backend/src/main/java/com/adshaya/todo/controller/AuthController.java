@@ -2,7 +2,8 @@ package com.adshaya.todo.controller;
 
 import com.adshaya.todo.config.AuthConfig;
 import com.adshaya.todo.dto.AuthRequests;
-import com.adshaya.todo.exception.AuthValidationException;
+import com.adshaya.todo.exception.EmailAlreadyRegisteredException;
+import com.adshaya.todo.exception.PasswordMismatchException;
 import com.adshaya.todo.service.AuthService;
 import com.adshaya.todo.service.SessionService;
 import jakarta.validation.Valid;
@@ -45,26 +46,19 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<?> register(@Valid @RequestBody AuthRequests.Register request) {
         if (!request.password().equals(request.confirmPassword())) {
-            throw new AuthValidationException("confirmPassword", "Passwords do not match.");
+            throw new PasswordMismatchException();
         }
         try {
             auth.register(request);
-        } catch (DataIntegrityViolationException ignored) {
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(Map.of("message", "Unable to create an account with these details."));
+        } catch (DataIntegrityViolationException exception) {
+            throw new EmailAlreadyRegisteredException();
         }
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@Valid @RequestBody AuthRequests.Login request) {
-        var account = auth.authenticate(request);
-        if (account.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("message",
-                "Unable to log in. Check your credentials or try again later."));
-        }
-
-        return issueCookies(sessions.start(account.get()));
+        return issueCookies(sessions.start(auth.authenticate(request)));
     }
 
     @PostMapping("/refresh")

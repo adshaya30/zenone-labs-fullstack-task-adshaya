@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { fetchAccount, postAuth } from "@/lib/auth-client";
+import { fetchAccount, postAuth, SessionExpiredError } from "@/lib/auth-client";
 
 export default function AccountPage() {
   const router = useRouter();
@@ -21,7 +21,12 @@ export default function AccountPage() {
         if (!response.ok) throw new Error();
         const account = (await response.json()) as { name: string };
         setName(account.name);
-      } catch {
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (error instanceof SessionExpiredError) {
+          router.replace("/login");
+          return;
+        }
         if (!controller.signal.aborted) setError("Unable to load your account. Please try again.");
       }
     }

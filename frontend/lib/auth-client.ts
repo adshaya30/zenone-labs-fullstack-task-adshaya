@@ -11,16 +11,35 @@ export async function postAuth(action: "login" | "register" | "logout" | "refres
 
 let refreshInProgress: Promise<Response> | undefined;
 
-export async function fetchAccount(signal: AbortSignal) {
-  const path = "/api/auth/me";
-  const response = await fetch(path, { signal, cache: "no-store" });
+export class SessionExpiredError extends Error {
+  constructor() {
+    super("Your session has expired. Please log in again.");
+    this.name = "SessionExpiredError";
+  }
+}
+
+export async function fetchWithRefresh(path: string, init: RequestInit = {}) {
+  const options = { ...init, cache: "no-store" as const };
+  const response = await fetch(path, options);
   if (response.status !== 401) return response;
 
+  if (init.signal?.aborted) return response;
   refreshInProgress ??= postAuth("refresh").finally(() => {
     refreshInProgress = undefined;
   });
-  const refreshed = await refreshInProgress;
-  if (!refreshed.ok) return refreshed;
+  let refreshed: Response;
+  try {
+    refreshed = await refreshInProgress;
+  } catch {
+    throw new SessionExpiredError();
+  }
+  if (!refreshed.ok) throw new SessionExpiredError();
 
-  return fetch(path, { signal, cache: "no-store" });
+  const retry = await fetch(path, options);
+  if (retry.status === 401) throw new SessionExpiredError();
+  return retry;
+}
+
+export function fetchAccount(signal: AbortSignal) {
+  return fetchWithRefresh("/api/auth/me", { signal });
 }
