@@ -1,21 +1,126 @@
 {
-  "planHash": "9e4da6444b573217a9684d736699767c7020f2959cfda3ce4da5c44e97dc5063",
+  "planHash": "17904d016ce68d46555c3df582e4b4b2ef59af10a455ad16c613702c60473a64",
   "phase": "standalone",
-  "recordedAtUtc": "2026-12-06T09:02:28.4008643Z",
-  "retryCount": 0,
+  "recordedAtUtc": "2026-12-06T11:07:08.9232071Z",
+  "retryCount": 3,
   "resetBaseline": false,
   "complete": true,
   "result": {
-    "setupSucceeded": false,
-    "setupDurationMs": 48405,
-    "setupFailureOutput": "setup step 0 \u0027npm\u0027 failed (exit=-4048, timedOut=False)\r\nnpm warn ERESOLVE overriding peer dependency\r\nnpm warn While resolving: eslint-plugin-import@2.32.0\r\nnpm warn Found: eslint@10.16.0\r\nnpm warn node_modules/eslint\r\nnpm warn   dev eslint@\u0022^10\u0022 from the root project\r\nnpm warn   10 more (@eslint-community/eslint-utils, ...)\r\nnpm warn\r\nnpm warn Could not resolve dependency:\r\nnpm warn peer eslint@\u0022^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9\u0022 from eslint-plugin-import@2.32.0\r\nnpm warn node_modules/eslint-config-next/node_modules/eslint-plugin-import\r\nnpm warn   eslint-plugin-import@\u0022^2.32.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn   node_modules/eslint-config-next\r\nnpm warn   1 more (eslint-import-resolver-typescript)\r\nnpm warn\r\nnpm warn Conflicting peer dependency: eslint@9.39.5\r\nnpm warn node_modules/eslint\r\nnpm warn   peer eslint@\u0022^2 || ^3 || ^4 || ^5 || ^6 || ^7.2.0 || ^8 || ^9\u0022 from eslint-plugin-import@2.32.0\r\nnpm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-import\r\nnpm warn     eslint-plugin-import@\u0022^2.32.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn     node_modules/eslint-config-next\r\nnpm warn     1 more (eslint-import-resolver-typescript)\r\nnpm warn ERESOLVE overriding peer dependency\r\nnpm warn While resolving: eslint-plugin-jsx-a11y@6.10.2\r\nnpm warn Found: eslint@10.16.0\r\nnpm warn node_modules/eslint\r\nnpm warn   dev eslint@\u0022^10\u0022 from the root project\r\nnpm warn   10 more (@eslint-community/eslint-utils, ...)\r\nnpm warn\r\nnpm warn Could not resolve dependency:\r\nnpm warn peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9\u0022 from eslint-plugin-jsx-a11y@6.10.2\r\nnpm warn node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y\r\nnpm warn   eslint-plugin-jsx-a11y@\u0022^6.10.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn   node_modules/eslint-config-next\r\nnpm warn\r\nnpm warn Conflicting peer dependency: eslint@9.39.5\r\nnpm warn node_modules/eslint\r\nnpm warn   peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9\u0022 from eslint-plugin-jsx-a11y@6.10.2\r\nnpm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-jsx-a11y\r\nnpm warn     eslint-plugin-jsx-a11y@\u0022^6.10.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn     node_modules/eslint-config-next\r\nnpm warn ERESOLVE overriding peer dependency\r\nnpm warn While resolving: eslint-plugin-react@7.37.5\r\nnpm warn Found: eslint@10.16.0\r\nnpm warn node_modules/eslint\r\nnpm warn   dev eslint@\u0022^10\u0022 from the root project\r\nnpm warn   10 more (@eslint-community/eslint-utils, ...)\r\nnpm warn\r\nnpm warn Could not resolve dependency:\r\nnpm warn peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7\u0022 from eslint-plugin-react@7.37.5\r\nnpm warn node_modules/eslint-config-next/node_modules/eslint-plugin-react\r\nnpm warn   eslint-plugin-react@\u0022^7.37.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn   node_modules/eslint-config-next\r\nnpm warn\r\nnpm warn Conflicting peer dependency: eslint@9.39.5\r\nnpm warn node_modules/eslint\r\nnpm warn   peer eslint@\u0022^3 || ^4 || ^5 || ^6 || ^7 || ^8 || ^9.7\u0022 from eslint-plugin-react@7.37.5\r\nnpm warn   node_modules/eslint-config-next/node_modules/eslint-plugin-react\r\nnpm warn     eslint-plugin-react@\u0022^7.37.0\u0022 from eslint-config-next@16.5.0\r\nnpm warn     node_modules/eslint-config-next\r\nnpm error code EPERM\r\nnpm error syscall unlink\r\nnpm error path C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend\\node_modules\\lightningcss-win32-x64-msvc\\lightningcss.win32-x64-msvc.node\r\nnpm error errno -4048\r\nnpm error [Error: EPERM: operation not permitted, unlink \u0027C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend\\node_modules\\lightningcss-win32-x64-msvc\\lightningcss.win32-x64-msvc.node\u0027] {\r\nnpm error   errno: -4048,\r\nnpm error   code: \u0027EPERM\u0027,\r\nnpm error   syscall: \u0027unlink\u0027,\r\nnpm error   path: \u0027C:\\\\Users\\\\user\\\\OneDrive\\\\Desktop\\\\todo\\\\frontend\\\\node_modules\\\\lightningcss-win32-x64-msvc\\\\lightningcss.win32-x64-msvc.node\u0027\r\nnpm error }\r\nnpm error\r\nnpm error The operation was rejected by your operating system.\r\nnpm error It\u0027s possible that the file was already in use (by a text editor or antivirus),\r\nnpm error or that you lack permissions to access it.\r\nnpm error\r\nnpm error If you believe this might be a permissions issue, please double-ch\n\u2026[truncated]",
-    "assertions": [],
+    "setupSucceeded": true,
+    "setupDurationMs": 173662,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "frontend-lint",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E frontend@0.1.0 lint\r\n\u003E eslint\r\n\r\n",
+        "durationMs": 109715
+      },
+      {
+        "name": "frontend-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E frontend@0.1.0 build\r\n\u003E next build\r\n\r\n\u25B2 Next.js 16.5.0 (Turbopack)\r\n\u26A0 Warning: Next.js ignored package-lock.json in C:\\Users\\user because it is outside the current Git repository (C:\\Users\\user\\OneDrive\\Desktop\\todo).\r\n To use this directory, set \u0060turbopack.root\u0060 in your Next.js config.\r\n\r\n\u2713 Running next.config.ts took 2.2s\r\n- Cache Components enabled\r\n- Partial Prefetching enabled\r\n\r\n  Creating an optimized production build ...\r\n\u2713 Compiled successfully in 11.8s\r\n  Running TypeScript ...\r\n  Finished TypeScript in 10.5s ...\r\n  Collecting page data using 11 workers ...\r\n  Generating static pages using 11 workers (0/9) ...\r\n  Generating static pages using 11 workers (2/9) \r\n  Generating static pages using 11 workers (4/9) \r\n  Generating static pages using 11 workers (6/9) \r\n\u2713 Generating static pages using 11 workers (9/9) in 2.1s\r\n  Finalizing page optimization ...\r\n\r\nRoute (app)\r\n\u250C \u25CB /\r\n\u251C \u25CB /_not-found\r\n\u251C \u25CB /account\r\n\u251C \u0192 /api/auth/[action]\r\n\u251C \u0192 /api/tasks\r\n\u251C \u0192 /api/tasks/[id]\r\n\u251C \u25CB /login\r\n\u251C \u25CB /register\r\n\u2514 \u25CB /tasks\r\n\r\n\r\n\u25CB  (Static)   prerendered as static content\r\n\u0192  (Dynamic)  server-rendered on demand\r\n\r\n",
+        "durationMs": 50723
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E frontend@0.1.0 test\r\n\u003E vitest run\r\n\r\n\u001B[33m(!) Your Vite config uses features that are unsupported by \u0060configLoader: \u0027native\u0027\u0060, which is planned to become the default in a future major version of Vite:\r\n  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a \u0060.mjs\u0060 extension or set \u0060\u0022type\u0022: \u0022module\u0022\u0060 in the closest package.json\r\nSet \u0060VITE_CONFIG_NATIVE_IGNORE_WARNING=true\u0060 to suppress this warning.\u001B[39m\r\n\r\n RUN  v5.1.2 C:/Users/user/OneDrive/Desktop/todo/frontend\r\n\r\n\r\n Test Files  5 passed (5)\r\n      Tests  27 passed (27)\r\n   Start at  16:36:19\r\n   Duration  33.51s (environment 66%, import 27%, tests 4%, transform 3%)\r\n\r\n",
+        "durationMs": 39335,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 27,
+          "testsPassed": 27,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "homepage-renders-todo-title",
+        "kind": "http-probe",
+        "verificationMethod": "output-contains",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022en\u0022 class=\u0022geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased\u0022\u003E\u003Chead\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/chunks/%5Broot-of-the-server%5D__0cbk-n2kjjn59._.css\u0022 data-precedence=\u0022next_static/chunks/[root-of-the-server]__0cbk-n2kjjn59._.css\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/_next/static/chunks/app_page_module_0d13ds390qlwh.css\u0022 data-precedence=\u0022next_static/chunks/app_page_module_0d13ds390qlwh.css\u0022/\u003E\u003Clink rel=\u0022preload\u0022 as=\u0022script\u0022 fetchPriority=\u0022low\u0022 href=\u0022/_next/static/chunks/%5Bturbopack%5D_browser_dev_hmr-client_hmr-client_ts_0e27i7-3y4qvy._.js\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_next-devtools_index_090k2jmam7qwg.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/1daa_next_dist_compiled_react-dom_cjs_react-dom-client_development_0mp0cp_t-ezj9.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/1q96_modules_next_dist_compiled_react-dom_cjs_react-dom_development_1sqry0_53krp4.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-dom_1qbtdezxzgjrw._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_react-server-dom-turbopack_164kp-67asdr9._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_compiled_0b8pxyeiy7d15._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_client_0z3830vciduov._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_1pux2tz4e9ns4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_%40swc_helpers_cjs_1r9vbqwj2323d._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_1anvha4rlo79g._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/turbopack-_0s0pk1o31ix7q._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/_219uq1sj0q91c._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_11z0esw1whiw4._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_02dn41be538qs._.js\u0022 async=\u0022\u0022\u003E\u003C/script\u003E\u003Ctitle\u003ETodo\u003C/title\u003E\u003Cmeta name=\u0022description\u0022 content=\u0022Generated by create next app\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico?favicon.117ezoe8m31dk.ico\u0022 sizes=\u002248x48\u0022 type=\u0022image/x-icon\u0022/\u003E\u003Cmeta name=\u0022next-size-adjust\u0022 content=\u0022\u0022/\u003E\u003Cscript src=\u0022/_next/static/chunks/node_modules_next_dist_build_polyfills_polyfill-nomodule.js\u0022 noModule=\u0022\u0022\u003E\u003C/script\u003E\u003C/head\u003E\u003Cbody class=\u0022min-h-full flex flex-col\u0022\u003E\u003Cdiv hidden=\u0022\u0022\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003C/div\u003E\u003C!--\u0026--\u003E\u003Cmain class=\u0022page-module__E0kJGG__hero\u0022\u003E\u003Cheader class=\u0022page-module__E0kJGG__header\u0022\u003E\u003Ca class=\u0022page-module__E0kJGG__logo\u0022 aria-label=\u0022Todo home\u0022 href=\u0022/\u0022\u003E\u003Cspan class=\u0022page-module__E0kJGG__logoMark\u0022 aria-hidden=\u0022true\u0022\u003E\u003Csvg class=\u0022page-module__E0kJGG__logoCheck\u0022 viewBox=\u00220 0 24 24\u0022 fill=\u0022none\u0022 focusable=\u0022false\u0022\u003E\u003Cpath d=\u0022m5 12.5 4.2 4.2L19 6.8\u0022 pathLength=\u00221\u0022\u003E\u003C/path\u003E\u003C/svg\u003E\u003C/span\u003E\u003Cspan class=\u0022page-module__E0kJGG__logoWordmark\u0022\u003ETodo\u003C/span\u003E\u003C/a\u003E\u003Cnav class=\u0022page-module__E0kJGG__accountLinks\u0022 aria-label=\u0022Account\u0022\u003E\u003Ca class=\u0022page-module__E0kJGG__accountLink\u0022 href=\u0022/register\u0022\u003EGet started\u003C/a\u003E\u003Ca class=\u0022page-module__E0kJGG__accountLink\u0022 href=\u0022/login\u0022\u003ELog in\u003C/a\u003E\u003C/nav\u003E\u003C/header\u003E\u003Csection class=\u0022page-module__E0kJGG__copy\u0022 aria-labelledby=\u0022hero-heading\u0022\u003E\u003Ch1 class=\u0022page-module__E0kJGG__heading\u0022 id=\u0022hero-heading\u0022\u003EOrganize your \u003Cspan class=\u0022page-module__E0kJGG__headingLastLine\u0022\u003Etasks.\u003C/span\u003E\u003C/h1\u003E\u003Cp class=\u0022page-module__E0kJGG__description\u0022\u003ECreate tasks, set due dates, and track your progress.\u003C/p\u003E\u003Ca class=\u0022page-module__E0kJGG__primaryButton\u0022 href=\u0022/register\u0022\u003EGet started\u003C/a\u003E\u003C/section\u003E\u003Cimg alt=\u0022Todo task dashboard displayed on a laptop\u0022 width=\u00221672\u0022 height=\u0022941\u0022 decoding=\u0022async\u0022 data-nimg=\u00221\u0022 class=\u0022page-module__E0kJGG__heroImage\u0022 style=\u0022color:transparent\u0022 src=\u0022/images/todo-landing-hero.png\u0022/\u003E\u003C/main\u003E\u003C!--$--\u003E\u003C!--/$--\u003E\u003C!--/\u0026--\u003E\u003Cscript id=\u0022_R_\u0022\u003Eself.__next_r=\u0022vFZYjij3nO_ZY8UxzmlWo\u0022;var __nextHmrInitialVersion=\u00220\u0022;;if(document.cookie.indexOf(\u0027next-instant-navigation-tes\n\u2026[truncated]",
+        "durationMs": 15541
+      }
+    ],
     "executions": [
       {
         "source": "setup[0]",
         "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
         "args": [
           "ci"
+        ],
+        "cwd": "C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "frontend-lint",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "lint"
+        ],
+        "cwd": "C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "frontend-build",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "homepage-renders-todo-title",
+        "resolvedExecutable": "C:\\nvm4w\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev"
         ],
         "cwd": "C:\\Users\\user\\OneDrive\\Desktop\\todo\\frontend",
         "env": {},

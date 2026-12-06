@@ -167,6 +167,8 @@
   position: absolute;
   top: 50%;
   left: 15px;
+  width: 18px;
+  height: 18px;
   transform: translateY(-50%);
   color: #72584e;
   pointer-events: none;
@@ -181,6 +183,18 @@
   background: #fff;
   color: #351a17;
   font: inherit;
+}
+
+.field select {
+  accent-color: #510000;
+  color-scheme: light;
+}
+
+.field select option:hover,
+.field select option:focus,
+.field select option:checked {
+  background-color: #510000 !important;
+  color: #fff !important;
 }
 
 .searchInput {
@@ -207,7 +221,7 @@
 
 .card {
   display: flex;
-  min-height: 248px;
+  min-height: 180px;
   flex-direction: column;
   padding: 23px;
 }
@@ -222,7 +236,7 @@
 }
 
 .description {
-  margin: 11px 0 20px;
+  margin: 8px 0 12px;
   color: #72584e;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -232,8 +246,7 @@
 .cardBottom {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  margin-top: auto;
+  align-items: stretch;
 }
 
 .cardHeader,
@@ -250,7 +263,7 @@
 
 .taskMeta {
   display: grid;
-  justify-items: start;
+  width: 100%;
   gap: 8px;
   color: #72584e;
   font-size: .92rem;
@@ -261,6 +274,11 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+.taskStatusLine {
+  width: 100%;
+  justify-content: space-between;
 }
 
 .statusLabel {
@@ -305,7 +323,7 @@
 }
 
 .cardActions {
-  gap: 9px;
+  gap: 14px;
 }
 
 .editButton,
@@ -545,6 +563,16 @@
   box-shadow: 0 20px 70px rgb(48 21 17 / 20%);
 }
 
+.confirmDialog {
+  width: min(100%, 440px);
+}
+
+.confirmMessage {
+  margin: 0;
+  color: #72584e;
+  line-height: 1.55;
+}
+
 .dialogHeader {
   display: flex;
   align-items: flex-start;
@@ -618,6 +646,21 @@
   cursor: pointer;
 }
 
+.deleteConfirmButton {
+  border: 1px solid #510000;
+  border-radius: 10px;
+  padding: 10px 16px;
+  background: #510000;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.deleteConfirmButton:hover {
+  background: #6a1414;
+}
+
 .newButton:focus-visible,
 .logoutButton:focus-visible,
 .statusActionButton:focus-visible,
@@ -633,6 +676,11 @@
 .saveButton:focus-visible,
 .cancelButton:focus-visible,
 .closeButton:focus-visible {
+  outline: 2px solid #891e32;
+  outline-offset: 3px;
+}
+
+.deleteConfirmButton:focus-visible {
   outline: 2px solid #891e32;
   outline-offset: 3px;
 }

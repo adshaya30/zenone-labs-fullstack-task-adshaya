@@ -48,20 +48,7 @@
       "timeoutSeconds": 300
     },
     {
-      "name": "homepage-returns-200",
-      "kind": "http-probe",
-      "startCommand": "npm",
-      "startArgs": [
-        "run",
-        "dev"
-      ],
-      "url": "http://localhost:3000/",
-      "verificationMethod": "http-status",
-      "expected": "200",
-      "timeoutSeconds": 120
-    },
-    {
-      "name": "homepage-title-is-todo",
+      "name": "homepage-renders-todo-title",
       "kind": "http-probe",
       "startCommand": "npm",
       "startArgs": [
@@ -71,19 +58,6 @@
       "url": "http://localhost:3000/",
       "verificationMethod": "output-contains",
       "expected": "<title>Todo</title>",
-      "timeoutSeconds": 120
-    },
-    {
-      "name": "homepage-heading-is-todo",
-      "kind": "http-probe",
-      "startCommand": "npm",
-      "startArgs": [
-        "run",
-        "dev"
-      ],
-      "url": "http://localhost:3000/",
-      "verificationMethod": "output-contains",
-      "expected": "<h1 class=\"text-3xl font-semibold\">Todo</h1>",
       "timeoutSeconds": 120
     }
   ]

@@ -6,10 +6,12 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <main className={styles.layout}>
       <section className={styles.formSide}>
-        <Link className={styles.wordmark} href="/">✓ Todo</Link>
+        <Link className={styles.wordmark} href="/">
+          <span className={styles.wordmarkMark} aria-hidden="true">✓</span>
+          <span>Todo</span>
+        </Link>
         <div className={styles.formWrap}>{children}</div>
       </section>
-      <div className={styles.imageSide} aria-hidden="true" />
     </main>
   );
 }

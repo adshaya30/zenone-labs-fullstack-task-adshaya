@@ -1,0 +1,242 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #510000;
+}
+
+.hero::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 47%, rgb(81 0 0 / 4%) 62%, rgb(40 0 0 / 20%) 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.heroImage {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26px clamp(24px, 5vw, 72px);
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  color: #fffaf3;
+  font-size: 1.8rem;
+  font-weight: 800;
+  text-decoration: none;
+  text-shadow: 0 2px 8px rgb(48 0 0 / 65%);
+}
+
+.logoMark {
+  display: grid;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.logoCheck {
+  width: 25px;
+  height: 25px;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.logoCheck path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-check 430ms ease-out 40ms forwards;
+}
+
+.logoWordmark {
+  min-width: 2.5em;
+  opacity: 0;
+  animation: fade-wordmark 400ms ease-out 160ms forwards;
+}
+
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-wordmark {
+  to {
+    opacity: 1;
+  }
+}
+
+.accountLinks {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.accountLink {
+  padding: 10px 16px;
+  border: 1px solid rgb(255 250 243 / 72%);
+  border-radius: 999px;
+  background: transparent;
+  color: #fffaf3;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.accountLink:hover {
+  background: rgb(255 250 243 / 12%);
+}
+
+.primaryButton {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  align-self: flex-start;
+  justify-content: center;
+  padding: 12px 25px;
+  border: 2px solid #e3cbbf;
+  border-radius: 999px;
+  background: #510000;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+
+.copy {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: min(38vw, 520px);
+  flex-direction: column;
+  align-self: center;
+  justify-self: end;
+  margin-right: clamp(32px, 6vw, 104px);
+  padding: 24px 0;
+  color: #fffaf3;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(2.6rem, 5vw, 4.5rem);
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.04;
+}
+
+.headingLastLine {
+  display: block;
+  text-align: center;
+}
+
+.description {
+  max-width: 440px;
+  margin: 22px 0 26px;
+  color: rgb(255 250 243 / 92%);
+  font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+  line-height: 1.6;
+}
+
+.primaryButton:hover {
+  background: #6a1414;
+}
+
+.logo:focus-visible,
+.accountLink:focus-visible,
+.primaryButton:focus-visible {
+  outline: 3px solid #e3cbbf;
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logoCheck path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .logoWordmark {
+    animation: none;
+    opacity: 1;
+  }
+
+  .primaryButton {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .hero {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+    background: #510000;
+  }
+
+  .hero::before {
+    display: none;
+  }
+
+  .header {
+    padding: 20px 22px;
+  }
+
+  .accountLinks {
+    gap: 8px;
+  }
+
+  .accountLink {
+    padding: 9px 12px;
+    font-size: .9rem;
+  }
+
+  .copy {
+    width: auto;
+    align-self: stretch;
+    margin: 0;
+    padding: 28px 24px 30px;
+  }
+
+  .heading {
+    max-width: 520px;
+    font-size: clamp(2.25rem, 10vw, 3.2rem);
+  }
+
+  .description {
+    margin: 16px 0 20px;
+    font-size: 1rem;
+  }
+
+  .heroImage {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
+    height: clamp(260px, 38vh, 340px);
+    flex: none;
+    object-position: 30% center;
+  }
+}

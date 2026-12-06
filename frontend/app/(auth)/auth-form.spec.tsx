@@ -37,6 +37,14 @@ function response(body: unknown, status: number) {
 }
 
 describe("authentication form errors", () => {
+  it("removes the obsolete Coming soon text while keeping the login options", () => {
+    render(<AuthForm mode="login" />);
+
+    expect(screen.queryByText("Coming soon")).toBeNull();
+    expect(screen.getByText("Remember me")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Forgot password?" })).toBeTruthy();
+  });
+
   it("shows required registration errors inline", async () => {
     render(<AuthForm mode="register" />);
     fireEvent.click(screen.getByRole("button", { name: "Create account" }));
